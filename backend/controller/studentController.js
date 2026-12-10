@@ -96,16 +96,17 @@ export const loginStudent = async (req, res, next) => {
             email: req.body.email,
         }).select("+password");
 
-        logger.info("Student logged in successfully", { studentId: student.id,
-            email: student.email
-        });
-
         if (!student) {
             return res.status(404).json({
                 success: false,
                 message: "Student not found",
             });
         }
+
+        logger.info("Student logged in successfully", {
+            studentId: student.id,
+            email: student.email
+        });
 
         const isMatch = await bcrypt.compare(
             req.body.password,
@@ -130,11 +131,14 @@ export const loginStudent = async (req, res, next) => {
             }
         );
 
+        const isProduction = process.env.NODE_ENV === "production";
+
         res.cookie("token", token, {
             httpOnly: true,
-            secure: true,
-            sameSite: "none",
+            secure: isProduction,
+            sameSite: isProduction ? "none" : "lax",
             maxAge: 24 * 60 * 60 * 1000,
+            path: "/"
         });
 
         return res.status(200).json({
@@ -184,11 +188,12 @@ export const getProfile = async (req, res, next) => {
 
 
 export const logoutStudent = (req, res) => {
+    const isProduction = process.env.NODE_ENV === "production";
 
     res.clearCookie("token", {
         httpOnly: true,
-        secure: true,
-        sameSite: "none",
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
         path: "/"
     });
 

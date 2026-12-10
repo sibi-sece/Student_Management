@@ -22,7 +22,7 @@ router.post("/register", registerStudent);
 router.post("/login", loginStudent);
 
 // Protected profile route
-// router.get("/profile", authMiddleware, getProfile);
+router.get("/profile", authMiddleware, getProfile);
 
 // // Protected student routes
 // router.get("/", authMiddleware, roleMiddlware("admin", "student"), getAllStudents);

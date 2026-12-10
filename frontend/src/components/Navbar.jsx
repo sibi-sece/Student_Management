@@ -10,14 +10,11 @@ function Navbar({ onLogout }) {
     const handleLogout = async () => {
         try {
             await logoutStudent();
-
-            onLogout();
-
-            navigate("/login", { replace: true });
-
         } catch (error) {
-            console.error("Logout failed:", error);
-            alert("Unable to logout. Please try again.");
+            console.error("Logout request failed:", error);
+        } finally {
+            onLogout();
+            navigate("/login", { replace: true });
         }
     };
 
