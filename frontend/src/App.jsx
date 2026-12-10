@@ -1,9 +1,8 @@
 
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
-import Footer from './components/Footer'
 
 import DashBoard from './pages/DashBoard'
 import About from './components/About'
@@ -17,7 +16,7 @@ import Crash from './pages/Crash'
 import AiChat from './pages/AiChat'
 
 import { Route, Routes, Navigate } from 'react-router-dom'
-import { getProfile } from './services/StudentApi'
+import { getSessionStatus } from './services/StudentApi'
 
 const App = () => {
 
@@ -27,9 +26,9 @@ const App = () => {
     useEffect(() => {
         const checkLogin = async () => {
             try {
-                await getProfile()
-                setIsLoggedIn(true)
-            } catch (error) {
+                const session = await getSessionStatus()
+                setIsLoggedIn(session.authenticated)
+            } catch {
                 setIsLoggedIn(false)
             } finally {
                 setLoading(false)

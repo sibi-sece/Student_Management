@@ -1,7 +1,10 @@
 
 import axios from "axios";
 
-const API_URL = "http://localhost:5000/api/ai/ask";
+const API_ORIGIN = import.meta.env.VITE_API_URL || (
+    import.meta.env.DEV ? "http://localhost:5000" : ""
+);
+const API_URL = `${API_ORIGIN}/api/ai/ask`;
 
 export const askAI = async (question) => {
     try {
@@ -20,7 +23,8 @@ export const askAI = async (question) => {
 
         throw new Error(
             error.response?.data?.message ||
-            `Request failed: ${error.response?.status || "Cannot connect to backend"}`
+            `Request failed: ${error.response?.status || "Cannot connect to backend"}`,
+            { cause: error }
         );
     }
 };

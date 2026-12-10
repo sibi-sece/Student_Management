@@ -13,7 +13,7 @@ const allowedOrigins = new Set([
     "http://localhost:5174",
 ].filter(Boolean));
 
-app.use(cors({
+export const corsOptions = {
     origin: (origin, callback) => {
         if (!origin || allowedOrigins.has(origin)) {
             callback(null, true);
@@ -22,7 +22,9 @@ app.use(cors({
         }
     },
     credentials: true
-}));
+};
+
+app.use(cors(corsOptions));
 
 app.use(express.json()) 
 app.use(cookieParser())
@@ -42,8 +44,11 @@ app.get("/health",(req,res) => {
 })
 
 
-app.get('/api/test',(req,res,next)=>{
-    next(new Error("Internal Server Error(Demo)"))
+app.get('/api/test',(req,res)=>{
+    res.status(200).json({
+        success: true,
+        message: "Test endpoint is working"
+    });
 })
 app.use(errorHandler)
 export default app;

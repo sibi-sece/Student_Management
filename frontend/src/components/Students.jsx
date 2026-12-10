@@ -1,11 +1,9 @@
 
-import React, { useState, useEffect } from 'react'
-import axios from 'axios'
+import { useState, useEffect } from 'react'
 import { Button } from '../components/ui/button'
 import {
     getAllStudents,
     createStudent,
-    getStudentById,
     updateStudentById,
     deleteStudentById
 } from '../services/StudentApi'
@@ -16,21 +14,39 @@ function Students() {
         name: "",
         email: "",
         department: "",
-        age: ""
+        age: "",
+        password: ""
     })
     const [editId, setEditId] = useState(null)
+    const [formError, setFormError] = useState("")
 
     const fetchStudents = async () => {
         try {
             const data = await getAllStudents()
             setStudents(data)
         } catch (error) {
-            console.error("Error fetching students:", error)
+            setFormError(error.response?.data?.message || "Unable to load students.");
         }
     }
 
     useEffect(() => {
-        fetchStudents();
+        let isActive = true;
+
+        getAllStudents()
+            .then((data) => {
+                if (isActive) {
+                    setStudents(data);
+                }
+            })
+            .catch((error) => {
+                if (isActive) {
+                    setFormError(error.response?.data?.message || "Unable to load students.");
+                }
+            });
+
+        return () => {
+            isActive = false;
+        };
     }, [])
 
     const handleChange = (e) => {
@@ -39,28 +55,33 @@ function Students() {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+        setFormError("")
+
         try {
-            const studentData = { ...formData, age: Number(formData.age) }
+            const { password, ...details } = formData;
+            const studentData = { ...details, age: Number(formData.age) };
+            if (password) {
+                studentData.password = password;
+            }
 
             if (editId) {
                 await updateStudentById(editId, studentData)
-                console.log("Student updated successfully")
             } else {
                 await createStudent(studentData)
-                console.log("Student created successfully")
             }
 
-            setFormData({ name: "", email: "", department: "", age: "" })
+            setFormData({ name: "", email: "", department: "", age: "", password: "" })
             setEditId(null)
-            fetchStudents()
+            await fetchStudents()
         } catch (error) {
-            console.error("Error submitting form:", error)
+            setFormError(error.response?.data?.message || "Unable to save student.");
         }
     }
 
     const handleCancel = () => {
-        setFormData({ name: "", email: "", department: "", age: "" })
+        setFormData({ name: "", email: "", department: "", age: "", password: "" })
         setEditId(null)
+        setFormError("")
     }
 
     const handleEdit = (s) => {
@@ -68,18 +89,20 @@ function Students() {
             name: s.name,
             email: s.email,
             department: s.department,
-            age: s.age
+            age: s.age,
+            password: ""
         })
         setEditId(s._id)
+        setFormError("")
     }
 
     const handleDelete = async (id) => {
         try {
             await deleteStudentById(id)
-            console.log("Deleted Successfully")
-            fetchStudents()
+            setFormError("")
+            await fetchStudents()
         } catch (error) {
-            console.error("Error in deleting")
+            setFormError(error.response?.data?.message || "Unable to delete student.");
         }
     }
 
@@ -104,6 +127,12 @@ function Students() {
                     <h2 className='text-xl font-bold text-slate-800 mb-6'>
                         {editId ? "Update Student" : "Add New Student"}
                     </h2>
+
+                    {formError && (
+                        <p role="alert" className="mb-4 text-sm text-red-600">
+                            {formError}
+                        </p>
+                    )}
 
                     <form onSubmit={handleSubmit}>
 
@@ -167,6 +196,22 @@ function Students() {
                                     min="18"
                                     max="50"
                                     required
+                                    className='w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition'
+                                />
+                            </div>
+
+                            <div>
+                                <label className='block text-sm font-semibold text-gray-700 mb-2'>
+                                    {editId ? "New Password (optional)" : "Initial Password"}
+                                </label>
+                                <input
+                                    type="password"
+                                    name="password"
+                                    placeholder={editId ? "Leave blank to keep current password" : "Set initial password"}
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    required={!editId}
+                                    autoComplete="new-password"
                                     className='w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition'
                                 />
                             </div>

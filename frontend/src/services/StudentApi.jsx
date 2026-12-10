@@ -51,6 +51,11 @@ export const getProfile = async () => {
     return response.data;
 };
 
+export const getSessionStatus = async () => {
+    const response = await studentApi.get("/session");
+    return response.data;
+};
+
 export const logoutStudent = async () => {
     const response = await studentApi.post("/logout");
     return response.data;

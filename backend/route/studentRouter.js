@@ -3,11 +3,13 @@ import express from "express";
 
 import {
     getAllStudents,
+    getStudentById,
     createStudent,
     updateStudentById,
     deleteStudentById,
     registerStudent,
     loginStudent,
+    getSessionStatus,
     getProfile,
     logoutStudent
 } from "../controller/studentController.js";
@@ -20,24 +22,17 @@ const router = express.Router();
 // Public routes
 router.post("/register", registerStudent);
 router.post("/login", loginStudent);
+router.get("/session", getSessionStatus);
 
 // Protected profile route
 router.get("/profile", authMiddleware, getProfile);
 
-// // Protected student routes
-// router.get("/", authMiddleware, roleMiddlware("admin", "student"), getAllStudents);
-
-// router.post("/", authMiddleware, roleMiddlware("admin"), createStudent);
-
-// router.put("/:id", authMiddleware, roleMiddlware("admin"), updateStudentById);
-
-// router.delete("/:id", authMiddleware, roleMiddlware("admin"), deleteStudentById);
 router.post("/logout", logoutStudent);
 
-router.post("/", createStudent);
 router.get("/", authMiddleware, roleMiddlware("admin", "student"), getAllStudents);
-router.put("/:id", updateStudentById);
-router.delete("/:id", deleteStudentById);
-
+router.get("/:id", authMiddleware, roleMiddlware("admin", "student"), getStudentById);
+router.post("/", authMiddleware, roleMiddlware("admin"), createStudent);
+router.put("/:id", authMiddleware, roleMiddlware("admin"), updateStudentById);
+router.delete("/:id", authMiddleware, roleMiddlware("admin"), deleteStudentById);
 
 export default router;

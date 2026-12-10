@@ -6,7 +6,10 @@ export const askGemini = async(req,res)=>{
         const {question}=req.body;
 
         if(!question || typeof question !== "string" || !question.trim()){
-            return res.status(400).json({message:"Please enter a  question"})
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a question"
+            });
         }
 
         const response = await ai.models.generateContent({

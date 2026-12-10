@@ -1,8 +1,31 @@
-  const errorHandler = (err,req,res,next) => {
-    console.log(err.message)
-    const statusCode=err.statusCode||500;
+const errorHandler = (err, req, res, next) => {
+    if (res.headersSent) {
+        return next(err);
+    }
 
-    res.status(500).json({message:err.message||"internal server error",success:false})
-  }
+    let statusCode = err.statusCode || err.status || 500;
+    if (err.code === 11000) {
+        statusCode = 409;
+    } else if (
+        err.name === "ValidationError"
+        || err.name === "CastError"
+        || err.type === "entity.parse.failed"
+    ) {
+        statusCode = 400;
+    }
 
-  export default errorHandler
+    const message = statusCode >= 500
+        ? "Internal server error"
+        : (err.message || "Bad request");
+
+    if (statusCode >= 500) {
+        console.error(err);
+    }
+
+    return res.status(statusCode).json({
+        message,
+        success: false
+    });
+};
+
+export default errorHandler;

@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import RegisterCard from '../components/RegisterCard'
 import StudentForm from '../components/StudentForm'
 import socket from '../services/socket.js'
@@ -17,6 +17,11 @@ const DashBoard = () => {
     }
 
    useEffect(() => {
+    if (!socket) {
+        console.warn("Socket.IO is disabled. Set VITE_SOCKET_URL or VITE_API_URL.");
+        return;
+    }
+
     socket.connect();
 
     socket.on("connect", () => {
